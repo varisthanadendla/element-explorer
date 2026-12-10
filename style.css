@@ -1,0 +1,265 @@
+/*
+VOICE: playful science-club for 6–10 year olds: big, friendly, encouraging, never harsh.
+IDEA: a sticker-collecting periodic table where every element is a little pet.
+PICTURE: the full 118-tile table, plus round SVG element pets with faces that show each family's personality.
+COLOUR and TYPE: indigo lab band, lilac ground, a rainbow of family colours (or a plain classroom chart); Fredoka + Nunito.
+LAYOUT: sticky header with tabs; each mode is one big card; the table scrolls sideways on small screens.
+*/
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3efff, #15133a);
+  --card: light-dark(#ffffff, #221f52);
+  --ink: light-dark(#231d4f, #f3f0ff);
+  --soft: light-dark(#6b6396, #b9b2e6);
+  --line: light-dark(#ddd6f7, #3a3575);
+  --band: #3b2fb0;
+  --accent: #ff4f9a;
+  --good: #1fbf75;
+  --bad: #ff6b6b;
+  --tileink: #231d4f;
+  --r: 18px;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Nunito, system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3, .brand, .btn, .tabs a, .sym, .slot, .key { font-family: Fredoka, Nunito, system-ui, sans-serif }
+h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; margin: 0 0 6px; text-wrap: balance; font-weight: 700 }
+h2 { font-size: 26px; line-height: 1.15; margin: 0 0 8px; font-weight: 600 }
+p { margin: 0 0 8px }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+[hidden] { display: none !important }
+.wrap { max-width: 1240px; margin: 0 auto }
+.band { padding: clamp(20px, 3vw, 40px) max(4vw, 14px) }
+.scroll { overflow-x: auto }
+
+/* Header */
+.top { background: var(--band); color: #fff; position: sticky; top: 0; z-index: 20; padding: 10px max(4vw, 14px); box-shadow: 0 4px 0 rgba(0,0,0,.12) }
+.topin { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 24px; font-weight: 700 }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 440px }
+.tabs a { color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 17px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap }
+.tabs a:hover { background: rgba(255,255,255,.14) }
+.tabs a.on { background: #fff; color: var(--band) }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.score { background: #ffd43b; color: #3a2b00; font-weight: 800; padding: 8px 14px; border-radius: 999px; white-space: nowrap }
+.sw, .ic { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 6px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1); color: #fff; font-weight: 700; font-size: 15px }
+.ic { padding: 6px 14px }
+.ic[aria-pressed=false] { opacity: .7 }
+.knob { width: 44px; height: 26px; border-radius: 999px; background: linear-gradient(90deg, #ff6b6b, #ffd43b, #38d9a9, #74a7ff, #b197fc); position: relative }
+.knob::after { content: ""; position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s }
+.sw[aria-checked=false] .knob { background: #9a94c4 }
+.sw[aria-checked=false] .knob::after { left: 3px }
+
+/* Mascot */
+.atty { display: inline-block; width: 120px; height: 120px; flex: none }
+.atty.sm { width: 44px; height: 44px }
+.atty svg { width: 100%; height: 100%; display: block; overflow: visible }
+.atty .orb { transform-origin: 50px 50px; animation: spin 9s linear infinite }
+.atty .orb2 { animation-duration: 13s; animation-direction: reverse }
+.bob { animation: bob 2.4s ease-in-out infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes bob { 50% { transform: translateY(-6px) } }
+
+/* Intro */
+.hello { margin-bottom: 18px }
+.hello p { color: var(--soft); max-width: 68ch }
+.hello.row { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap }
+
+/* Periodic table */
+.tablebox { background: var(--card); border-radius: 24px; padding: 14px; box-shadow: 0 6px 0 var(--line) }
+.ptable { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 14px repeat(2, auto); gap: 4px; min-width: 920px }
+.tile { --fam: #ccc; background: var(--fam); color: var(--tileink); border: 0; border-radius: 9px; aspect-ratio: 1 / 1.08; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; line-height: 1.05; transition: transform .12s, box-shadow .12s, opacity .2s; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12) }
+.tile:hover { transform: translateY(-3px) scale(1.08); z-index: 2; box-shadow: 0 6px 12px rgba(0,0,0,.2) }
+.tile .num { font-size: 10px; font-weight: 800; opacity: .75 }
+.tile .sym { font-size: clamp(16px, 1.7vw, 22px); font-weight: 700 }
+.tile .nm { font-size: 10px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tile.got::after { content: "★"; position: absolute; top: 1px; right: 3px; font-size: 11px; color: #fff; text-shadow: 0 0 2px #0006 }
+.tile.dim { opacity: .18 }
+.ph { font-size: 10px; font-weight: 800; border-radius: 9px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--tileink); background: var(--fam); opacity: .55 }
+.legend, .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); font-weight: 700; font-size: 15px }
+.chip .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--fam) }
+.chip.on { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink) }
+.chip small { color: var(--soft); font-weight: 700 }
+
+/* Standard (classroom) mode */
+.std .tile, .std .ph { --fam: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--soft) }
+.std .chip .dot { background: var(--card); border: 2px solid var(--soft) }
+.std .pet { --fam: light-dark(#e3e6ef, #4a4680) }
+.std .tile.got::after { color: var(--accent); text-shadow: none }
+
+/* Cards and buttons */
+.panel { background: var(--card); border-radius: 28px; padding: clamp(18px, 3vw, 32px); box-shadow: 0 8px 0 var(--line) }
+.btn { border: 0; border-radius: 999px; padding: 12px 26px; min-height: 48px; font-size: 19px; font-weight: 600; background: var(--accent); color: #fff; box-shadow: 0 5px 0 #c22f72; transition: transform .1s }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c22f72 }
+.btn.alt { background: var(--band); box-shadow: 0 5px 0 #241a80 }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); box-shadow: none; font-size: 16px }
+.btn.small { font-size: 16px; padding: 8px 18px; min-height: 44px }
+.btn[disabled] { opacity: .45; cursor: default }
+.say { border: 2px solid var(--line); background: var(--card); border-radius: 999px; min-width: 44px; min-height: 44px; font-weight: 800; font-size: 14px; padding: 0 12px; flex: none }
+.say::before { content: "🔊 " }
+
+/* Setup screen */
+.setup { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start }
+.bubble { background: var(--bg); border-radius: 20px; padding: 14px 18px; font-weight: 700; position: relative; margin-bottom: 14px }
+.setup h3 { margin: 18px 0 4px; font-size: 18px }
+.setup .chips { margin-top: 6px }
+.startrow { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap }
+
+/* Play area */
+.bar { display: flex; align-items: center; gap: 14px; font-weight: 800; margin-bottom: 18px; flex-wrap: wrap }
+.meter { flex: 1; height: 14px; background: var(--line); border-radius: 999px; overflow: hidden; min-width: 120px }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff6b6b, #ffd43b, #38d9a9, #74a7ff, #b197fc); border-radius: 999px; transition: width .4s }
+.meter.big { height: 18px; margin-bottom: 4px }
+.stage { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center }
+.pet { --fam: #ccc; display: block; width: 100%; max-width: 180px; aspect-ratio: 1; margin: 0 auto }
+.pet svg { width: 100%; height: 100%; display: block }
+.pet .pb { fill: var(--fam) }
+.pet.pop { animation: pop .5s cubic-bezier(.3,1.6,.5,1) }
+@keyframes pop { 0% { transform: scale(.4) rotate(-12deg) } 100% { transform: none } }
+.clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.clues li { background: var(--bg); border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; font-size: 19px; font-weight: 700; animation: slide .35s ease-out }
+.clues li b { background: var(--band); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; flex: none }
+.clues li span { flex: 1 }
+@keyframes slide { from { opacity: 0; transform: translateY(8px) } }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px }
+.opt { --fam: #ffe066; display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 16px; border-radius: 20px; border: 3px solid var(--line); background: var(--card); text-align: left; font-weight: 800; font-size: 20px; transition: transform .1s }
+.opt:hover:not([disabled]) { transform: translateY(-2px); border-color: var(--ink) }
+.opt .sq { width: 52px; height: 52px; border-radius: 12px; background: var(--fam); color: var(--tileink); display: grid; place-items: center; font-family: Fredoka, sans-serif; font-size: 24px; font-weight: 700; flex: none }
+.std .opt .sq { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--soft) }
+.opt.no { border-color: var(--bad); opacity: .5; animation: wob .4s }
+.opt.yes { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--card)) }
+@keyframes wob { 25% { transform: translateX(-8px) } 50% { transform: translateX(7px) } 75% { transform: translateX(-4px) } }
+.wob { animation: wob .4s }
+.under { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap }
+.feedback { min-height: 28px; font-weight: 800; font-size: 19px }
+.feedback.good { color: var(--good) } .feedback.bad { color: var(--bad) }
+
+/* Reveal */
+.reveal { margin-top: 20px; background: var(--bg); border-radius: 22px; padding: 18px 20px; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; align-items: center; animation: slide .35s }
+.reveal .pet { max-width: 110px }
+.reveal h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.stars { color: #f5b800; font-size: 24px; letter-spacing: 2px }
+.story { background: var(--card); border-radius: 12px; padding: 8px 12px; font-weight: 700; margin-top: 6px }
+
+/* Fill the letters */
+.bigtile { --fam: #ccc; width: 150px; aspect-ratio: 1; border-radius: 24px; background: var(--fam); color: var(--tileink); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; box-shadow: inset 0 -8px 0 rgba(0,0,0,.12) }
+.bigtile .num { font-weight: 800; font-size: 18px }
+.bigtile .sym { font-size: 64px; font-weight: 700; line-height: 1 }
+.std .bigtile { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 3px var(--soft) }
+.prompt { font-size: 22px; font-weight: 800; margin-bottom: 12px }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px }
+.slot { width: 50px; height: 60px; border-radius: 14px; display: grid; place-items: center; font-size: 32px; font-weight: 700; background: var(--bg); border: 3px solid transparent }
+.slot.hole { border: 3px dashed var(--soft); background: var(--card); cursor: pointer }
+.slot.hole.act { border-color: var(--accent); border-style: solid; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent) }
+.slot.filled { background: color-mix(in srgb, var(--good) 20%, var(--card)); border-color: var(--good); animation: pop .3s }
+.keys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.key { width: 58px; height: 58px; border-radius: 16px; border: 0; background: var(--band); color: #fff; font-size: 28px; font-weight: 700; box-shadow: 0 5px 0 #241a80 }
+.key:active { transform: translateY(3px); box-shadow: 0 2px 0 #241a80 }
+.key.used { visibility: hidden }
+.key.no { background: var(--bad); box-shadow: 0 5px 0 #b33c3c }
+
+/* Results */
+.results { text-align: center }
+.results .atty { width: 150px; height: 150px }
+.results .big { font-family: Fredoka, sans-serif; font-size: clamp(36px, 6vw, 52px); font-weight: 700; line-height: 1.05; margin: 8px 0 }
+.newrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 }
+.newrow .pet { width: 76px }
+
+/* Sticker book */
+.book { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin-top: 18px }
+.stk { background: var(--card); border: 0; border-radius: 20px; padding: 10px 6px 8px; text-align: center; box-shadow: 0 4px 0 var(--line); transition: transform .12s }
+.stk:hover { transform: translateY(-3px) rotate(-2deg) }
+.stk .pet { width: 72px }
+.stk .lb { font-weight: 800; font-size: 14px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.stk .n { font-size: 13px; color: var(--soft); font-weight: 700 }
+.stk.locked .lb { color: var(--soft) }
+
+/* Fact card */
+dialog { border: 0; border-radius: 30px; padding: 0; max-width: min(560px, calc(100vw - 24px)); width: 100%; background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35) }
+dialog::backdrop { background: rgba(30, 20, 80, .55) }
+.cardtop { --fam: #ccc; background: var(--fam); padding: 22px 22px 14px; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: center; color: var(--tileink) }
+.std .cardtop { background: var(--bg); color: var(--ink) }
+.cardtop .pet { max-width: 130px }
+.cardtop .sym { font-size: 54px; font-weight: 700; line-height: 1 }
+.cardtop h2 { font-size: 32px; margin: 4px 0 0 }
+.cardbody { padding: 18px 22px 22px }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px }
+.facts span { background: var(--bg); border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 14px }
+.cardbody .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap }
+.mood { font-weight: 800 }
+
+/* Uses */
+.useline { display: flex; align-items: center; gap: 10px; font-weight: 800; background: var(--bg); border-radius: 14px; padding: 8px 12px }
+.useline span { font-size: 26px; line-height: 1 }
+.usebar { display: flex; gap: 12px; flex-wrap: wrap }
+.search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 18px; flex: 1 1 320px; max-width: 520px; font-weight: 800 }
+.search:focus-within { border-color: var(--accent) }
+.search input { border: 0; background: transparent; color: var(--ink); font: 700 17px Nunito, sans-serif; min-height: 44px; flex: 1; outline: 0 }
+.count { color: var(--soft); font-weight: 700; margin: 14px 0 0 }
+.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-top: 10px }
+.use { --fam: #ccc; display: grid; grid-template-columns: 52px 58px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-radius: 20px; background: var(--card); box-shadow: 0 4px 0 var(--line); text-align: left; transition: transform .12s }
+.use:hover { transform: translateY(-3px) }
+.use .em { font-size: 40px; line-height: 1; text-align: center }
+.usetile { width: 58px; height: 58px; border-radius: 14px; background: var(--fam); color: var(--tileink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1 }
+.usetile b { font-family: Fredoka, sans-serif; font-size: 26px }
+.usetile small { font-size: 12px; font-weight: 800; opacity: .75 }
+.std .usetile { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--soft) }
+.ut { display: flex; flex-direction: column }
+.ut b { font-family: Fredoka, sans-serif; font-size: 20px; font-weight: 600 }
+.ut span { font-weight: 700; color: var(--soft); line-height: 1.3 }
+
+/* Flash cards */
+.flip { display: grid; perspective: 1200px; max-width: 640px; margin: 0 auto }
+.fc { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .55s cubic-bezier(.4,.2,.2,1); border-radius: 28px; min-height: 340px; border: 0 }
+.front { background: var(--bg); border: 4px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center }
+.front:hover { border-color: var(--accent) }
+.back { --fam: #ccc; background: var(--fam); color: var(--tileink); transform: rotateY(180deg); display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px; align-items: center; padding: 24px; cursor: pointer }
+.std .back { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 3px var(--soft) }
+.back .useline { background: rgba(255,255,255,.6) }
+.back .pet .pb, .cardtop .pet .pb, .reveal .pet .pb { stroke: #fff; stroke-width: 3 }
+.std .back .useline { background: var(--bg) }
+.flip.on .front { transform: rotateY(-180deg) }
+.flip.on .back { transform: rotateY(0) }
+.bsym { font-family: Fredoka, sans-serif; font-size: 44px; font-weight: 700; line-height: 1 }
+.bsym small { font-size: 16px; opacity: .7 }
+.back h2 { font-size: 32px; margin: 2px 0 8px }
+.fname { font-family: Fredoka, sans-serif; font-size: clamp(36px, 7vw, 60px); font-weight: 700; line-height: 1.05 }
+.fem { font-size: 84px; line-height: 1 }
+.fuse { font-family: Fredoka, sans-serif; font-size: clamp(24px, 4vw, 32px); font-weight: 600; line-height: 1.15; max-width: 18ch }
+.ask { font-size: 20px; font-weight: 800; color: var(--soft) }
+.tapline { font-size: 14px; font-weight: 800; color: var(--accent) }
+.fbtns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 22px }
+.kbd { text-align: center; color: var(--soft); font-size: 14px; margin-top: 12px }
+
+/* Confetti */
+#confetti i { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 50; pointer-events: none; animation: fall 1.9s ease-in forwards }
+@keyframes fall { to { transform: translate(var(--dx), 108vh) rotate(var(--r)) } }
+
+.foot { color: var(--soft); font-size: 14px; padding: 10px max(4vw, 14px) 30px }
+
+@media (max-width: 760px) {
+  .brand span:last-child { font-size: 20px }
+  .swl { display: none }
+  .sw { padding-right: 6px }
+  .setup { grid-template-columns: 1fr }
+  .setup .atty { width: 90px; height: 90px }
+  .stage { grid-template-columns: 1fr; gap: 14px }
+  .stage .pet, .bigtile { max-width: 120px; width: 120px }
+  .bigtile .sym { font-size: 48px }
+  .opts { grid-template-columns: 1fr }
+  .reveal, .cardtop { grid-template-columns: 1fr; text-align: center; justify-items: center }
+  .reveal h2 { justify-content: center }
+  .slot { width: 40px; height: 50px; font-size: 26px }
+  .key { width: 50px; height: 50px; font-size: 24px }
+  .back { grid-template-columns: 1fr; justify-items: center; text-align: center }
+  .back .pet { max-width: 100px }
+  .use { grid-template-columns: 44px 52px minmax(0, 1fr) }
+  .use .em { font-size: 34px }
+  .usetile { width: 52px; height: 52px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}

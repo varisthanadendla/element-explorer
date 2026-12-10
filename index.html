@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Element Explorers</title>
+<meta name="claude:search" content="A colorful periodic table learning game for elementary school kids covering all 118 elements. Children learn what each element is used for, practice with flip flash cards, solve clue quizzes, fill in missing letters of element names and symbols, and collect cute element pet stickers. Bright rainbow tiles can be switched to a standard classroom chart look. Similar to a chemistry flashcard or trivia game for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap topin">
+    <a class="brand" href="#table" aria-label="Element Explorers home">
+      <span class="atty sm" data-atty></span>
+      <span>Element Explorers</span>
+    </a>
+    <nav class="tabs" aria-label="Game modes">
+      <a href="#table" data-view="table">Table</a>
+      <a href="#uses" data-view="uses">Uses</a>
+      <a href="#flash" data-view="flash">Flash Cards</a>
+      <a href="#quiz" data-view="quiz">Clue Quiz</a>
+      <a href="#letters" data-view="letters">Fill the Letters</a>
+      <a href="#stickers" data-view="stickers">Sticker Book</a>
+    </nav>
+    <div class="tools">
+      <span class="score" title="Stars earned"><b id="starCount">0</b> ★</span>
+      <button class="sw" id="colorSw" role="switch" aria-checked="true"><span class="knob"></span><span class="swl">Rainbow colors</span></button>
+      <button class="ic" id="soundBtn" aria-pressed="true" title="Sound effects">Sound on</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TABLE -->
+  <section class="view band" id="v-table">
+    <div class="wrap">
+      <div class="hello">
+        <h1>Tap any element to meet it!</h1>
+        <p>Every element is a little pet with its own personality. Play the games to collect them all. <b id="gotLine"></b></p>
+      </div>
+      <div class="scroll tablebox"><div class="ptable" id="ptable"></div></div>
+      <div class="legend" id="legend" aria-label="Element families"></div>
+    </div>
+  </section>
+
+  <!-- USES -->
+  <section class="view band" id="v-uses" hidden>
+    <div class="wrap">
+      <div class="hello">
+        <h1>What are elements used for?</h1>
+        <p>Elements are all around you: in your food, your home, your body and even in space. Tap a card to hear it and learn more.</p>
+      </div>
+      <div class="usebar">
+        <label class="search"><span>Search</span><input id="useSearch" type="search" placeholder="Try “salt”, “balloon” or “Fe”" autocomplete="off"></label>
+      </div>
+      <div class="chips" id="useFilter"></div>
+      <p class="count" id="useCount"></p>
+      <div class="uses" id="usesGrid"></div>
+    </div>
+  </section>
+
+  <!-- FLASH CARDS -->
+  <section class="view band" id="v-flash" hidden>
+    <div class="wrap" id="flashBox"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view band" id="v-quiz" hidden>
+    <div class="wrap" id="quizBox"></div>
+  </section>
+
+  <!-- LETTERS -->
+  <section class="view band" id="v-letters" hidden>
+    <div class="wrap" id="lettersBox"></div>
+  </section>
+
+  <!-- STICKERS -->
+  <section class="view band" id="v-stickers" hidden>
+    <div class="wrap">
+      <div class="hello row">
+        <div>
+          <h1>My Sticker Book</h1>
+          <p id="bookLine"></p>
+        </div>
+        <button class="btn ghost" id="resetBtn">Reset progress</button>
+      </div>
+      <div class="meter big"><i id="bookMeter"></i></div>
+      <div class="chips" id="bookFilter"></div>
+      <div class="book" id="book"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">Made for curious young scientists. Element facts are written for kids, so they keep things simple.</div></footer>
+
+<dialog id="card" aria-labelledby="cardName"><div id="cardBody"></div></dialog>
+<div id="confetti" aria-hidden="true"></div>
+
+<script src="elements.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
